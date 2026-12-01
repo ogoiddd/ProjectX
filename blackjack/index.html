@@ -574,7 +574,7 @@ function devs(){return DEVS.filter(e=>{
  return true}).map(e=>Object.assign({},e,{i:R.h17&&e.ih!=null?e.ih:e.i}))}
 const devKey=e=>e.k==='ins'?'ins':e.k+(e.t||e.p)+'-'+e.u;
 function devLabel(e){if(e.k==='ins')return'Seguro (dealer com Ás)';const h=e.k==='pair'?'Par de 10':e.t;return`${h} vs ${upL(e.u)}`}
-const devRule=e=>e.k==='ins'?`Aceitar seguro com TC ≥ ${sgn(e.i)}`:e.b?`${AN[e.a]} com TC < ${sgn(e.i)}`:`${AN[e.a]} com TC ≥ ${sgn(e.i)}`;
+const devRule=e=>e.k==='ins'?`Aceitar seguro com real ≥ ${sgn(e.i)}`:e.b?`${AN[e.a]} com real < ${sgn(e.i)}`:`${AN[e.a]} com real ≥ ${sgn(e.i)}`;
 
 /* decisão certa. o={dbl,spl,sur,dev} */
 function decide(cs,u,tc,o){
@@ -597,7 +597,7 @@ function decide(cs,u,tc,o){
   if(h){ap=h.b?tc<h.i:tc>=h.i;if(ap){c=h.a;d=h}else if(!d)d=h}}
  if(c==='D')c=o.dbl&&two?'D':'H';else if(c==='Ds')c=o.dbl&&two?'D':'S';
  return{a:c,d,ap:ap?1:0}}
-function why(res,tc){if(!res.d)return'estratégia básica';return`${devRule(res.d)} · TC ${sgn(tc)}`}
+function why(res,tc){if(!res.d)return'estratégia básica';return`${devRule(res.d)} · real agora ${sgn(tc)}`}
 
 /* ---------- teclado numérico ---------- */
 let mCb=null,mV='0';
@@ -631,7 +631,7 @@ function deal(){
  }
  if(G.bet>G.bank){fb('bad','Não tens banca para essa aposta. Repõe a banca nas definições.');rPlay();return}
  const tc=curTC(),rec=recUnits(tc)*R.unit;
- const betNote=R.fb&&G.bet!==rec?`Aposta sugerida com TC ${sgn(tc)}: ${rec} (${recUnits(tc)} unid.). `:'';
+ const betNote=R.fb&&G.bet!==rec?`Aposta sugerida com real ${sgn(tc)}: ${rec} (${recUnits(tc)} unid.). `:'';
  G.bank-=G.bet;G.ins=0;
  G.hands=[{cards:[],bet:G.bet}];G.dealer=[];G.hole=true;G.act=0;G.rounds++;
  G.hands[0].cards.push(draw());G.dealer.push(draw());G.hands[0].cards.push(draw());G.dealer.push(draw(false));
@@ -642,7 +642,7 @@ function takeIns(yes){
  const tc=curTC(),ok=yes===(R.dev&&tc>=3);
  S.play.n++;if(ok)S.play.ok++;
  if(yes){G.ins=G.hands[0].bet/2;G.bank-=G.ins}
- if(R.fb)fb(ok?'ok':'bad',ok?`Certo: ${yes?'aceitar':'recusar'} seguro (TC ${sgn(tc)}).`:`Errado: ${R.dev&&tc>=3?'aceita':'recusa'} o seguro — ${R.dev?'só com TC ≥ +3':'nunca na estratégia básica'} (TC ${sgn(tc)}).`);
+ if(R.fb)fb(ok?'ok':'bad',ok?`Certo: ${yes?'aceitar':'recusar'} seguro (real ${sgn(tc)}).`:`Errado: ${R.dev&&tc>=3?'aceita':'recusa'} o seguro — ${R.dev?'só com real ≥ +3':'nunca na estratégia básica'} (real agora ${sgn(tc)}).`);
  afterIns()}
 function afterIns(){
  const u=upV(),dbj=tot(G.dealer).t===21,pbj=tot(G.hands[0].cards).t===21;
@@ -776,12 +776,12 @@ function xAnswer(a){if(XD.done){xNext();return}
  const ok=a===XD.res.a,k=devKey(XD.e),s=S.dev[k]||(S.dev[k]={n:0,m:0});s.n++;if(!ok)s.m++;
  XD.n++;if(ok){XD.ok++;XD.streak++}else XD.streak=0;XD.done=true;save();
  const rule=devLabel(XD.e)+': '+devRule(XD.e),ans=XD.e.k==='ins'?(XD.res.a==='Y'?'aceitar seguro':'recusar seguro'):AN[XD.res.a];
- $('#xFb').className='fb '+(ok?'ok':'bad');$('#xFb').textContent=(ok?'Certo: ':'Errado: ')+ans+'. '+rule+(XD.rcMode?` (TC = ${sgn(XD.rc)} ÷ ${String(XD.dk).replace('.',',')} → ${sgn(XD.tc)})`:'');
+ $('#xFb').className='fb '+(ok?'ok':'bad');$('#xFb').textContent=(ok?'Certo: ':'Errado: ')+ans+'. '+rule+(XD.rcMode?` (real = ${sgn(XD.rc)} ÷ ${String(XD.dk).replace('.',',')} → ${sgn(XD.tc)})`:'');
  rDev()}
 function rDev(){
  $('#xUp').innerHTML=XD.up?cardHTML(XD.up):'';$('#xHand').innerHTML=XD.cs.map(c=>cardHTML(c)).join('');
  const t=tot(XD.cs);$('#xTot').textContent=XD.cs.length?(t.soft?'Soft ':'')+t.t:'';
- if(XD.rcMode&&!XD.done){$('#xTC').textContent='RC '+sgn(XD.rc);$('#xTCl').textContent=`${String(XD.dk).replace('.',',')} baralhos por jogar`}
+ if(XD.rcMode&&!XD.done){$('#xTC').textContent='Corrente '+sgn(XD.rc);$('#xTCl').textContent=`${String(XD.dk).replace('.',',')} baralhos por jogar`}
  else{$('#xTC').textContent=sgn(XD.tc);$('#xTCl').textContent='Contagem real'}
  $('#xAcc').textContent=XD.n?Math.round(XD.ok/XD.n*100)+'%':'–';$('#xStreak').textContent=XD.streak;
  const b=(a,k,en)=>`<button class="btn b-${a}" data-a="${a}" ${en?'':'disabled'}>${AN[a]}<small>${k}</small></button>`;
