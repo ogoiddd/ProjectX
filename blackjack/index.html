@@ -172,6 +172,7 @@ table.lst td.n{font:800 15px Archivo,sans-serif;white-space:nowrap}
 .glos{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px}
 .glos dt{font-weight:700}
 .glos dd{margin:0;color:var(--mut)}
+.glos .en{display:block;font-size:13px;opacity:.75;font-style:italic}
 @media(max-width:520px){.glos{grid-template-columns:minmax(0,1fr);gap:2px}.glos dd{margin-bottom:8px}}
 @media(max-width:899px){
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;margin:0;justify-content:space-around;gap:0;background:#0a2a1f;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
@@ -208,14 +209,14 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     <div class="stat"><span>Baralhos</span><b id="hDK">6</b></div>
     <div class="shoe" title="Sapato: cartas jogadas e carta de corte"><i id="hShoe"></i><em id="hCut"></em></div>
     <button class="chip eye" id="hEye" aria-label="Mostrar contagem"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <div class="stat bank"><span>Banca</span><b id="hBank">1000</b></div>
+    <div class="stat bank"><span>Saldo</span><b id="hBank">1000</b></div>
   </div>
   <div class="table">
-    <div class="seat"><div class="cards" id="dCards"></div><div class="who">Dealer <span class="tot" id="dTot">–</span></div></div>
+    <div class="seat"><div class="cards" id="dCards"></div><div class="who">Banca <span class="tot" id="dTot">–</span></div></div>
     <svg class="arc" viewBox="0 0 400 84" aria-hidden="true">
       <path id="arc1" d="M10,6 Q200,76 390,6" fill="none"/><path id="arc2" d="M40,26 Q200,98 360,26" fill="none"/>
       <text><textPath href="#arc1" startOffset="50%" text-anchor="middle">BLACKJACK PAGA 3 PARA 2</textPath></text>
-      <text class="l2"><textPath href="#arc2" startOffset="50%" text-anchor="middle" id="arcRule">O DEALER FICA EM TODOS OS 17</textPath></text>
+      <text class="l2"><textPath href="#arc2" startOffset="50%" text-anchor="middle" id="arcRule">A BANCA FICA EM TODOS OS 17</textPath></text>
     </svg>
     <div class="fb info" id="fb">Escolhe a aposta e carrega em Distribuir.</div>
     <div class="hands" id="pHands"></div>
@@ -229,12 +230,12 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   <div class="row" style="justify-content:space-between">
     <h2>Estratégia básica</h2>
     <div class="chips" id="sFilter">
-      <button class="chip on" data-f="all">Tudo</button><button class="chip" data-f="h">Hard</button><button class="chip" data-f="s">Soft</button><button class="chip" data-f="p">Pares</button><button class="chip" data-f="err">Os meus erros</button>
+      <button class="chip on" data-f="all">Tudo</button><button class="chip" data-f="h">Duras</button><button class="chip" data-f="s">Suaves</button><button class="chip" data-f="p">Pares</button><button class="chip" data-f="err">Os meus erros</button>
     </div>
   </div>
   <div class="hud"><div class="stat"><span>Sessão</span><b id="sAcc">–</b></div><div class="stat"><span>Seguidas</span><b id="sStreak">0</b></div><div class="stat"><span>Recorde</span><b id="sBest">0</b></div><p class="sub" style="margin-left:auto" id="sRules"></p></div>
   <div class="table">
-    <div class="seat"><div class="cards" id="sUp"></div><div class="who">Dealer</div></div>
+    <div class="seat"><div class="cards" id="sUp"></div><div class="who">Banca</div></div>
     <div class="fb info" id="sFb">Qual é a jogada certa?</div>
     <div class="seat"><div class="cards" id="sHand"></div><div class="who"><span class="tot" id="sTot"></span></div></div>
   </div>
@@ -258,11 +259,11 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 <section class="view" id="v-dev" hidden>
   <div class="row" style="justify-content:space-between">
     <h2>Desvios por contagem</h2>
-    <div class="chips"><button class="chip" id="xRC">Dar-me RC + baralhos</button></div>
+    <div class="chips"><button class="chip" id="xRC">Dar-me corrente + baralhos</button></div>
   </div>
   <div class="hud"><div class="stat"><span>Sessão</span><b id="xAcc">–</b></div><div class="stat"><span>Seguidas</span><b id="xStreak">0</b></div><p class="sub" style="margin-left:auto">Illustrious 18 + Fab 4 · Hi-Lo</p></div>
   <div class="table">
-    <div class="seat"><div class="cards" id="xUp"></div><div class="who">Dealer</div></div>
+    <div class="seat"><div class="cards" id="xUp"></div><div class="who">Banca</div></div>
     <div class="seat"><div class="big" id="xTC">+2</div><div class="who" id="xTCl">Contagem real</div></div>
     <div class="fb info" id="xFb">Joga a mão de acordo com a contagem.</div>
     <div class="seat"><div class="cards" id="xHand"></div><div class="who"><span class="tot" id="xTot"></span></div></div>
@@ -285,46 +286,46 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 <section class="view guide" id="v-guide" hidden>
   <div><h2>Guia</h2><p class="sub" style="margin-top:4px">Tudo o que precisas para perceber a estratégia e a contagem, por ordem.</p></div>
   <div class="chips" id="gToc">
-    <button class="chip" data-s="g-jogo">O jogo</button><button class="chip" data-s="g-hs">Hard e soft</button><button class="chip" data-s="g-acts">Jogadas</button><button class="chip" data-s="g-regras">Regras</button><button class="chip" data-s="g-dealer">Porquê a estratégia</button><button class="chip" data-s="g-hilo">Hi-Lo</button><button class="chip" data-s="g-tc">Contagem real</button><button class="chip" data-s="g-aposta">Apostar</button><button class="chip" data-s="g-dev">Desvios</button><button class="chip" data-s="g-plano">Plano de treino</button><button class="chip" data-s="g-glos">Glossário</button>
+    <button class="chip" data-s="g-jogo">O jogo</button><button class="chip" data-s="g-hs">Duras e suaves</button><button class="chip" data-s="g-acts">Jogadas</button><button class="chip" data-s="g-regras">Regras</button><button class="chip" data-s="g-dealer">Porquê a estratégia</button><button class="chip" data-s="g-hilo">Hi-Lo</button><button class="chip" data-s="g-tc">Contagem real</button><button class="chip" data-s="g-aposta">Apostar</button><button class="chip" data-s="g-dev">Desvios</button><button class="chip" data-s="g-plano">Plano de treino</button><button class="chip" data-s="g-glos">Glossário</button>
   </div>
 
   <div class="gsec" id="g-jogo">
     <h3>O jogo em 30 segundos</h3>
-    <p>Ganhas se acabares mais perto de 21 do que o dealer, sem passar de 21. Se passares, <b>rebentas</b> e perdes logo, mesmo que o dealer rebente a seguir. É daí que vem a vantagem da casa: tu jogas primeiro.</p>
+    <p>Ganhas se acabares mais perto de 21 do que a banca, sem passar de 21. Se passares, <b>rebentas</b> e perdes logo, mesmo que a banca rebente a seguir. É daí que vem a vantagem da casa: tu jogas primeiro.</p>
     <div class="exs">
       <div class="ex"><div class="mini" data-cards="2♣ 9♥"></div><div><b>Valor facial</b><span>do 2 ao 9</span></div></div>
       <div class="ex"><div class="mini" data-cards="10♠ J♦ Q♣ K♥"></div><div><b>Valem 10</b><span>10, J, Q e K</span></div></div>
       <div class="ex"><div class="mini" data-cards="A♠"></div><div><b>1 ou 11</b><span>o que for melhor para a mão</span></div></div>
       <div class="ex"><div class="mini" data-cards="A♥ K♠"></div><div><b>Blackjack</b><span>Ás + 10 nas duas primeiras cartas. Paga 3 para 2: apostas 10, ganhas 15.</span></div></div>
     </div>
-    <p>O dealer não toma decisões: pede carta até chegar a 17 e fica a partir daí. Numa mesa <b>H17</b> também pede no soft 17. Como ele joga sempre igual, existe uma forma matematicamente ótima de jogar cada mão. Chama-se <b>estratégia básica</b>.</p>
+    <p>A banca não toma decisões: pede carta até chegar a 17 e fica a partir daí. Em algumas mesas também pede no 17 suave. Como joga sempre igual, existe uma forma matematicamente ótima de jogar cada mão. Chama-se <b>estratégia básica</b>.</p>
   </div>
 
   <div class="gsec" id="g-hs">
-    <h3>Hard, soft e pares</h3>
-    <p>Uma mão é <b>soft</b> quando tem um Ás a contar como 11. Diz-se "soft" (mole) porque não podes rebentar com mais uma carta: se o total passar de 21, o Ás passa a valer 1 e continuas em jogo.</p>
-    <p>Uma mão é <b>hard</b> quando não tem Ás, ou quando o Ás já só pode valer 1. Aí, uma carta alta pode rebentar-te.</p>
+    <h3>Mãos duras, suaves e pares</h3>
+    <p>Uma mão é <b>suave</b> quando tem um Ás a contar como 11. Chama-se suave porque não podes rebentar com mais uma carta: se o total passar de 21, o Ás passa a valer 1 e continuas em jogo.</p>
+    <p>Uma mão é <b>dura</b> quando não tem Ás, ou quando o Ás já só pode valer 1. Aí, uma carta alta pode rebentar-te.</p>
     <div class="exs">
-      <div class="ex"><div class="mini" data-cards="A♠ 6♥"></div><div><b>Soft 17</b><span>Ás = 11. Pedir não tem risco.</span></div></div>
-      <div class="ex"><div class="mini" data-cards="10♣ 7♦"></div><div><b>Hard 17</b><span>Qualquer carta acima de 4 rebenta-te.</span></div></div>
-      <div class="ex"><div class="mini" data-cards="A♠ 6♥ 10♦"></div><div><b>Hard 17</b><span>Com 11 dava 27, por isso o Ás passou a valer 1.</span></div></div>
-      <div class="ex"><div class="mini" data-cards="A♦ 2♣ 4♠"></div><div><b>Soft 17</b><span>Também conta como soft com 3 cartas.</span></div></div>
-      <div class="ex"><div class="mini" data-cards="8♥ 8♠"></div><div><b>Par de 8</b><span>Podes separar em duas mãos. Se não separares, joga-se como hard 16.</span></div></div>
-      <div class="ex"><div class="mini" data-cards="A♣ A♥"></div><div><b>Par de ases</b><span>Separa sempre. Sem separar é um soft 12.</span></div></div>
+      <div class="ex"><div class="mini" data-cards="A♠ 6♥"></div><div><b>17 suave</b><span>Ás = 11. Pedir não tem risco.</span></div></div>
+      <div class="ex"><div class="mini" data-cards="10♣ 7♦"></div><div><b>17 duro</b><span>Qualquer carta acima de 4 rebenta-te.</span></div></div>
+      <div class="ex"><div class="mini" data-cards="A♠ 6♥ 10♦"></div><div><b>17 duro</b><span>Com 11 dava 27, por isso o Ás passou a valer 1.</span></div></div>
+      <div class="ex"><div class="mini" data-cards="A♦ 2♣ 4♠"></div><div><b>17 suave</b><span>Também é suave com 3 cartas.</span></div></div>
+      <div class="ex"><div class="mini" data-cards="8♥ 8♠"></div><div><b>Par de 8</b><span>Podes separar em duas mãos. Se não separares, joga-se como 16 duro.</span></div></div>
+      <div class="ex"><div class="mini" data-cards="A♣ A♥"></div><div><b>Par de ases</b><span>Separa sempre. Sem separar é um 12 suave.</span></div></div>
     </div>
-    <p>Por isso o mesmo total joga-se de formas diferentes: com <b>soft 17</b> nunca ficas (pedes, ou dobras contra 3 a 6); com <b>hard 17</b> ficas sempre. A tabela tem três blocos separados por esta razão: hard, soft e pares.</p>
-    <p class="sub">Na mesa da app, um "S" antes do total quer dizer soft: S17 = soft 17.</p>
+    <p>Por isso o mesmo total joga-se de formas diferentes: com <b>17 suave</b> nunca ficas (pedes, ou dobras contra 3 a 6); com <b>17 duro</b> ficas sempre. A tabela tem três blocos separados por esta razão: duras, suaves e pares.</p>
+    <p class="sub">Na mesa da app, aparece "suave" ao lado do total quando a mão é suave.</p>
   </div>
 
   <div class="gsec" id="g-acts">
     <h3>As jogadas</h3>
     <div class="glist">
-      <div><span class="tag b-H">P</span><p><b>Pedir</b> (hit): recebes mais uma carta. Podes pedir as vezes que quiseres até rebentar ou ficar.</p></div>
-      <div><span class="tag b-S">F</span><p><b>Ficar</b> (stand): não queres mais cartas. Passa a vez para a mão seguinte ou para o dealer.</p></div>
-      <div><span class="tag b-D">D</span><p><b>Dobrar</b> (double): duplicas a aposta e recebes <b>exatamente uma</b> carta. Só nas duas primeiras cartas. Na tabela, "D" quer dizer dobrar e, se não puderes, pedir; "Df" quer dizer dobrar e, se não puderes, ficar.</p></div>
-      <div><span class="tag b-P">S</span><p><b>Separar</b> (split): com um par, fazes duas mãos e pões uma segunda aposta igual. Os ases separados recebem só uma carta cada.</p></div>
-      <div><span class="tag b-R">R</span><p><b>Desistir</b> (surrender): entregas a mão e recuperas metade da aposta. Só como primeira decisão, com duas cartas. Serve para mãos que perdem mais de 50% das vezes, como 16 contra 10.</p></div>
-      <div><span class="tag b-q">$</span><p><b>Seguro</b> (insurance): quando o dealer mostra um Ás, podes apostar metade da aposta em como ele tem blackjack. Paga 2 para 1. <b>Sem contar cartas, recusa sempre.</b> Com a contagem, aceitas a partir de +3.</p></div>
+      <div><span class="tag b-H">P</span><p><b>Pedir</b>: recebes mais uma carta. Podes pedir as vezes que quiseres até rebentar ou ficar.</p></div>
+      <div><span class="tag b-S">F</span><p><b>Ficar</b>: não queres mais cartas. Passa a vez para a mão seguinte ou para a banca.</p></div>
+      <div><span class="tag b-D">D</span><p><b>Dobrar</b>: duplicas a aposta e recebes <b>exatamente uma</b> carta. Só nas duas primeiras cartas. Na tabela, "D" quer dizer dobrar e, se não puderes, pedir; "Df" quer dizer dobrar e, se não puderes, ficar.</p></div>
+      <div><span class="tag b-P">S</span><p><b>Separar</b>: com um par, fazes duas mãos e pões uma segunda aposta igual. Os ases separados recebem só uma carta cada.</p></div>
+      <div><span class="tag b-R">R</span><p><b>Desistir</b>: entregas a mão e recuperas metade da aposta. Só como primeira decisão, com duas cartas. Serve para mãos que perdem mais de 50% das vezes, como 16 contra 10.</p></div>
+      <div><span class="tag b-q">$</span><p><b>Seguro</b>: quando a banca mostra um Ás, podes apostar metade da aposta em como ela tem blackjack. Paga 2 para 1. <b>Sem contar cartas, recusa sempre.</b> Com a contagem, aceitas a partir de +3.</p></div>
     </div>
   </div>
 
@@ -332,9 +333,9 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     <h3>Regras da mesa</h3>
     <div class="scroll"><table class="lst">
       <tr><th>Regra</th><th>O que é</th><th>Para ti</th></tr>
-      <tr><td class="n">S17 / H17</td><td>O dealer fica (S17) ou pede (H17) no soft 17</td><td>S17 é melhor</td></tr>
-      <tr><td class="n">DAS</td><td>Podes dobrar depois de separar</td><td>Melhor com DAS</td></tr>
-      <tr><td class="n">Surrender</td><td>Podes desistir depois de o dealer confirmar que não tem blackjack</td><td>Melhor com surrender</td></tr>
+      <tr><td class="n">17 suave</td><td>Com 17 suave, a banca fica ou pede mais uma carta</td><td>Melhor se ficar</td></tr>
+      <tr><td class="n">Dobrar após separar</td><td>Podes dobrar numa mão que resultou de separar</td><td>Melhor se for permitido</td></tr>
+      <tr><td class="n">Desistência</td><td>Podes desistir depois de a banca confirmar que não tem blackjack</td><td>Melhor se existir</td></tr>
       <tr><td class="n">Baralhos</td><td>Quantos baralhos tem o sapato</td><td>Menos é melhor</td></tr>
       <tr><td class="n">Penetração</td><td>Quanto do sapato se joga antes da carta de corte e de baralhar</td><td>Mais é melhor para contar</td></tr>
       <tr><td class="n">3:2 / 6:5</td><td>Quanto paga o blackjack</td><td>Evita mesas 6:5</td></tr>
@@ -344,22 +345,22 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 
   <div class="gsec" id="g-dealer">
     <h3>Porque é que a estratégia básica funciona</h3>
-    <p>A carta visível do dealer conta mais do que a tua mão. Com <b>2 a 6</b> o dealer rebenta muitas vezes, por isso ficas com mãos fracas (12 a 16) e deixas que seja ele a arriscar, ou dobras para ganhar mais. Com <b>7 a Ás</b> ele raramente rebenta, por isso tens de procurar 17 ou mais.</p>
+    <p>A carta visível da banca conta mais do que a tua mão. Com <b>2 a 6</b> a banca rebenta muitas vezes, por isso ficas com mãos fracas (12 a 16) e deixas que seja ela a arriscar, ou dobras para ganhar mais. Com <b>7 a Ás</b> ela raramente rebenta, por isso tens de procurar 17 ou mais.</p>
     <div class="bars" id="gBust"></div>
-    <p class="sub">Probabilidade de o dealer rebentar por carta visível, aproximada (6 baralhos, S17).</p>
+    <p class="sub">Probabilidade de a banca rebentar por carta visível, aproximada (6 baralhos, banca fica no 17).</p>
     <p>Com a estratégia básica perfeita, a vantagem da casa fica em cerca de <b>0,5%</b>. Quem joga "por instinto" perde normalmente 2% a 4%. É a base de tudo: a contagem só dá lucro se a estratégia básica já estiver perfeita.</p>
     <button class="btn b-q" data-go="strat" style="align-self:flex-start;padding:8px 16px">Treinar estratégia básica</button>
   </div>
 
   <div class="gsec" id="g-hilo">
     <h3>A contagem Hi-Lo</h3>
-    <p><b>Porque funciona:</b> as cartas altas ajudam-te. Há mais blackjacks (pagos a ti a 3:2, mas ao dealer só 1:1), as dobras ganham mais vezes e o dealer, obrigado a pedir até 17, rebenta mais. As cartas baixas ajudam o dealer. Se souberes que ainda faltam sair muitas cartas altas, sabes quando apostar mais.</p>
+    <p><b>Porque funciona:</b> as cartas altas ajudam-te. Há mais blackjacks (pagos a ti a 3:2, mas à banca só 1:1), as dobras ganham mais vezes e a banca, obrigada a pedir até 17, rebenta mais. As cartas baixas ajudam a banca. Se souberes que ainda faltam sair muitas cartas altas, sabes quando apostar mais.</p>
     <div class="vals">
       <div class="vbox" style="--c:var(--mint)"><b>+1</b><div class="mini" data-cards="2♣ 3♥ 4♠ 5♦ 6♣"></div><span>Cartas baixas saíram: fica mais rico em altas</span></div>
       <div class="vbox" style="--c:var(--sand)"><b>0</b><div class="mini" data-cards="7♥ 8♣ 9♦"></div><span>Neutras: ignora</span></div>
       <div class="vbox" style="--c:var(--red)"><b>−1</b><div class="mini" data-cards="10♠ J♥ Q♣ K♦ A♠"></div><span>Cartas altas saíram: fica mais pobre</span></div>
     </div>
-    <p>A <b>contagem corrente</b> (RC, running count) é a soma de todas as cartas vistas desde que se baralhou. Conta tudo o que fica à vista: as tuas cartas, as dos outros jogadores e as do dealer, incluindo a escondida quando é virada. Um baralho completo soma 0 (20 cartas a +1 e 20 a −1), por isso volta a 0 sempre que se baralha.</p>
+    <p>A <b>contagem corrente</b> é a soma de todas as cartas vistas desde que se baralhou. Conta tudo o que fica à vista: as tuas cartas, as dos outros jogadores e as da banca, incluindo a escondida quando é virada. Um baralho completo soma 0 (20 cartas a +1 e 20 a −1), por isso volta a 0 sempre que se baralha.</p>
     <div class="scroll"><div class="seq" id="gSeq"></div></div>
     <p class="sub">Exemplo: depois destas 10 cartas, a contagem corrente é +2.</p>
     <p><b>Truque de velocidade:</b> conta as cartas aos pares que se anulam. Um 5 e um Rei somam 0, por isso podes ignorá-los juntos. Treina até olhares para uma mesa cheia e veres logo o resultado, sem somar carta a carta.</p>
@@ -367,7 +368,7 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   </div>
 
   <div class="gsec" id="g-tc">
-    <h3>A contagem real (true count)</h3>
+    <h3>A contagem real</h3>
     <p>Uma contagem de +6 vale muito mais com 1 baralho por jogar do que com 6. Por isso divide-se a contagem corrente pelos baralhos que ainda faltam:</p>
     <div class="formula">Contagem real = contagem corrente ÷ baralhos por jogar</div>
     <div class="scroll"><table class="lst">
@@ -392,7 +393,7 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
       <tr><td class="n">+5</td><td>+2,0%</td><td class="n">8</td></tr>
       <tr><td class="n">+6 ou mais</td><td>+2,5% ou mais</td><td class="n">10–12</td></tr>
     </table></div>
-    <p>A <b>unidade</b> é a tua aposta mínima. O <b>spread</b> é a diferença entre a aposta mínima e a máxima: um spread de 1–12 vai de 1 a 12 unidades. Esta é a rampa que a app usa no botão "Sugerida".</p>
+    <p>A <b>unidade</b> é a tua aposta mínima. A <b>amplitude de apostas</b> é a diferença entre a aposta mínima e a máxima: uma amplitude de 1–12 vai de 1 a 12 unidades. Esta é a rampa que a app usa no botão "Sugerida".</p>
     <p>A vantagem é pequena e a <b>variância é enorme</b>: mesmo jogando bem podes perder durante muitas horas. Os contadores a sério usam bancas de várias centenas de unidades para não ficarem sem dinheiro numa má fase.</p>
   </div>
 
@@ -402,10 +403,10 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     <div class="exs">
       <div class="ex"><div class="mini" data-cards="A♠"></div><div><b>Seguro: aceitar com ≥ +3</b><span>Paga 2:1, por isso compensa quando mais de 1 em cada 3 cartas por jogar é um 10. Isso acontece por volta de +3.</span></div></div>
       <div class="ex"><div class="mini" data-cards="10♥ 6♣"></div><div><b>16 contra 10: ficar com ≥ 0</b><span>Com muitas cartas altas por sair, pedir rebenta-te demasiadas vezes.</span></div></div>
-      <div class="ex"><div class="mini" data-cards="10♦ 2♠"></div><div><b>12 contra 3: ficar com ≥ +2</b><span>A contagem alta faz o dealer rebentar mais.</span></div></div>
+      <div class="ex"><div class="mini" data-cards="10♦ 2♠"></div><div><b>12 contra 3: ficar com ≥ +2</b><span>A contagem alta faz a banca rebentar mais.</span></div></div>
       <div class="ex"><div class="mini" data-cards="10♣ 10♥"></div><div><b>10,10 contra 6: separar com ≥ +4</b><span>Só com contagem muito alta. Na estratégia básica nunca se separa 10.</span></div></div>
     </div>
-    <p>Os mais conhecidos são o <b>Illustrious 18</b> (18 desvios de jogada) e o <b>Fab 4</b> (4 desvios de desistência). Valem quase tanto como o resto da contagem junta. Começa pelo seguro, 16 contra 10, 15 contra 10 e 12 contra 3. A lista completa, com índices, está na aba Tabela.</p>
+    <p>Os mais conhecidos têm nomes em inglês: o <b>Illustrious 18</b> (18 desvios de jogada) e o <b>Fab 4</b> (4 desvios de desistência). Valem quase tanto como o resto da contagem junta. Começa pelo seguro, 16 contra 10, 15 contra 10 e 12 contra 3. A lista completa, com índices, está na aba Tabela.</p>
     <button class="btn b-q" data-go="dev" style="align-self:flex-start;padding:8px 16px">Treinar desvios</button>
   </div>
 
@@ -417,30 +418,38 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
       <li><b>Baralho</b>: um baralho inteiro em menos de 30 s e com a contagem certa.</li>
       <li><b>Sequência</b> com 2 cartas de cada vez a 500 ms.</li>
       <li><b>Contagem real</b>: converter em menos de 3 s.</li>
-      <li><b>Desvios</b>: primeiro com a contagem real dada, depois com "Dar-me RC + baralhos". <button class="chip" data-go="dev">Abrir</button></li>
+      <li><b>Desvios</b>: primeiro com a contagem real dada, depois com "Dar-me corrente + baralhos". <button class="chip" data-go="dev">Abrir</button></li>
       <li><b>Jogar</b> com a contagem escondida e a verificação no fim de cada sapato. Quando acertares sempre, joga mais depressa. <button class="chip" data-go="play">Abrir</button></li>
     </ol>
   </div>
 
   <div class="gsec" id="g-glos">
     <h3>Glossário</h3>
+    <p class="sub">Com o nome em inglês, para reconheceres os termos nos casinos online.</p>
     <dl class="glos">
-      <dt>Rebentar (bust)</dt><dd>Passar de 21. Perdes logo.</dd>
-      <dt>Empate (push)</dt><dd>Mesmo total que o dealer. Recuperas a aposta.</dd>
-      <dt>Carta visível (upcard)</dt><dd>A carta do dealer que está virada para cima.</dd>
-      <dt>Carta escondida (hole card)</dt><dd>A segunda carta do dealer, virada para baixo.</dd>
-      <dt>Peek</dt><dd>O dealer espreita a carta escondida quando mostra Ás ou 10, para ver se tem blackjack.</dd>
-      <dt>Even money</dt><dd>Seguro quando tu tens blackjack. É a mesma decisão que o seguro.</dd>
-      <dt>Sapato (shoe)</dt><dd>A caixa de onde saem as cartas, com vários baralhos.</dd>
-      <dt>Carta de corte</dt><dd>Marca no sapato que indica quando se volta a baralhar.</dd>
-      <dt>Penetração</dt><dd>Percentagem do sapato jogada antes de baralhar.</dd>
-      <dt>RC</dt><dd>Running count, a contagem corrente.</dd>
-      <dt>TC</dt><dd>True count, a contagem real (RC ÷ baralhos por jogar).</dd>
-      <dt>Índice</dt><dd>Valor de contagem real a partir do qual um desvio se aplica.</dd>
-      <dt>Unidade</dt><dd>A tua aposta base.</dd>
-      <dt>Spread</dt><dd>Relação entre a aposta mínima e a máxima (por exemplo 1–12).</dd>
-      <dt>Banca (bankroll)</dt><dd>O dinheiro que tens reservado só para jogar.</dd>
-      <dt>Vantagem da casa</dt><dd>Percentagem média de cada aposta que o casino ganha a longo prazo.</dd>
+      <dt>Banca</dt><dd>Quem dá as cartas e joga pela casa. <span class="en">Em inglês: dealer</span></dd>
+      <dt>Mão dura / suave</dt><dd>Sem Ás a valer 11 / com um Ás a valer 11. <span class="en">Em inglês: hard / soft</span></dd>
+      <dt>Pedir, ficar, dobrar</dt><dd>As três jogadas base. <span class="en">Em inglês: hit, stand, double</span></dd>
+      <dt>Separar, desistir</dt><dd>Dividir um par / entregar a mão e recuperar metade. <span class="en">Em inglês: split, surrender</span></dd>
+      <dt>Seguro</dt><dd>Aposta em como a banca tem blackjack quando mostra Ás. <span class="en">Em inglês: insurance</span></dd>
+      <dt>Pagamento igual</dt><dd>Seguro quando tu tens blackjack. É a mesma decisão que o seguro. <span class="en">Em inglês: even money</span></dd>
+      <dt>Rebentar</dt><dd>Passar de 21. Perdes logo. <span class="en">Em inglês: bust</span></dd>
+      <dt>Empate</dt><dd>Mesmo total que a banca. Recuperas a aposta. <span class="en">Em inglês: push</span></dd>
+      <dt>Carta visível</dt><dd>A carta da banca virada para cima. <span class="en">Em inglês: upcard</span></dd>
+      <dt>Carta escondida</dt><dd>A segunda carta da banca, virada para baixo. <span class="en">Em inglês: hole card</span></dd>
+      <dt>Espreitar</dt><dd>A banca vê a carta escondida quando mostra Ás ou 10, para saber se tem blackjack. <span class="en">Em inglês: peek</span></dd>
+      <dt>Sapato</dt><dd>A caixa de onde saem as cartas, com vários baralhos. <span class="en">Em inglês: shoe</span></dd>
+      <dt>Carta de corte</dt><dd>Marca no sapato que indica quando se volta a baralhar. <span class="en">Em inglês: cut card</span></dd>
+      <dt>Penetração</dt><dd>Percentagem do sapato jogada antes de baralhar. <span class="en">Em inglês: penetration</span></dd>
+      <dt>Contagem corrente</dt><dd>Soma Hi-Lo das cartas que já saíram. <span class="en">Em inglês: running count (RC)</span></dd>
+      <dt>Contagem real</dt><dd>Contagem corrente ÷ baralhos por jogar. <span class="en">Em inglês: true count (TC)</span></dd>
+      <dt>Índice</dt><dd>Valor de contagem real a partir do qual um desvio se aplica. <span class="en">Em inglês: index</span></dd>
+      <dt>Unidade</dt><dd>A tua aposta base. <span class="en">Em inglês: unit</span></dd>
+      <dt>Amplitude de apostas</dt><dd>Relação entre a aposta mínima e a máxima (por exemplo 1–12). <span class="en">Em inglês: bet spread</span></dd>
+      <dt>Saldo</dt><dd>O dinheiro que tens reservado só para jogar. <span class="en">Em inglês: bankroll</span></dd>
+      <dt>Vantagem da casa</dt><dd>Percentagem média de cada aposta que o casino ganha a longo prazo. <span class="en">Em inglês: house edge</span></dd>
+      <dt>Banca pede / fica no 17 suave</dt><dd>Regra da mesa. <span class="en">Em inglês: H17 / S17</span></dd>
+      <dt>Dobrar após separar</dt><dd>Regra da mesa. <span class="en">Em inglês: DAS</span></dd>
     </dl>
     <p class="sub">Contar cartas é legal, porque só usas a cabeça. Ainda assim, um casino pode pedir-te para deixares de jogar blackjack ou baralhar mais cedo.</p>
   </div>
@@ -456,9 +465,9 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
         <label class="f">Baralhos<select id="oDecks"><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
         <label class="f">Penetração<select id="oPen"><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option></select></label>
       </div>
-      <div class="tg">Dealer pede no 17 soft (H17)<input type="checkbox" id="oH17"></div>
-      <div class="tg">Dobrar depois de separar (DAS)<input type="checkbox" id="oDas"></div>
-      <div class="tg">Desistência tardia (surrender)<input type="checkbox" id="oLs"></div>
+      <div class="tg">A banca pede no 17 suave<input type="checkbox" id="oH17"></div>
+      <div class="tg">Dobrar depois de separar<input type="checkbox" id="oDas"></div>
+      <div class="tg">Desistência<input type="checkbox" id="oLs"></div>
     </div>
     <div class="panel">
       <h3 style="font-size:18px;margin-bottom:8px">Treino no jogo</h3>
@@ -468,7 +477,7 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
       <label class="f" style="margin-top:8px">Perguntar a contagem<select id="oCC"><option value="never">Nunca</option><option value="shuffle">No fim de cada sapato</option><option value="rounds">A cada 5 mãos</option></select></label>
       <div class="grid2" style="gap:10px;margin-top:10px">
         <label class="f">Unidade de aposta<input type="number" id="oUnit" min="1" step="1"></label>
-        <label class="f">Spread máximo (unid.)<input type="number" id="oSpread" min="1" max="50" step="1"></label>
+        <label class="f">Aposta máxima (unidades)<input type="number" id="oSpread" min="1" max="50" step="1"></label>
       </div>
     </div>
   </div>
@@ -479,7 +488,7 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     <div class="scroll"><table class="lst" id="pWorst"></table></div>
   </div>
   <div class="row">
-    <button class="btn b-q" style="flex:1" id="rBank">Repor banca</button>
+    <button class="btn b-q" style="flex:1" id="rBank">Repor saldo</button>
     <button class="btn b-q" style="flex:1" id="rShoe">Baralhar sapato</button>
     <button class="btn b-q" style="flex:1" id="rStats">Apagar estatísticas</button>
   </div>
@@ -524,7 +533,7 @@ const tcOf=(rc,dk)=>Math.floor(rc/Math.max(dk,.5));
 const upL=u=>u===11?'Ás':String(u);
 const AN={H:'Pedir',S:'Ficar',D:'Dobrar',P:'Separar',R:'Desistir'};
 const CODE={H:'P',S:'F',D:'D',Ds:'Df',P:'S',Rh:'R',Rs:'Rf',Rp:'Rs'};
-function handLabel(cs){const {t,soft}=tot(cs);if(isPair(cs))return'Par de '+(cs[0].r==='A'?'ases':val(cs[0].r));return(soft?'Soft ':'Hard ')+t}
+function handLabel(cs){const {t,soft}=tot(cs);if(isPair(cs))return'Par de '+(cs[0].r==='A'?'ases':val(cs[0].r));return t+(soft?' suave':' duro')}
 
 /* ---------- estratégia básica ---------- */
 function hardCode(t,u){const ls=R.ls,dd=R.decks<=2;
@@ -573,7 +582,7 @@ function devs(){return DEVS.filter(e=>{
  if(e.k==='hard')return strip(hardCode(e.t,e.u))!==e.a;
  return true}).map(e=>Object.assign({},e,{i:R.h17&&e.ih!=null?e.ih:e.i}))}
 const devKey=e=>e.k==='ins'?'ins':e.k+(e.t||e.p)+'-'+e.u;
-function devLabel(e){if(e.k==='ins')return'Seguro (dealer com Ás)';const h=e.k==='pair'?'Par de 10':e.t;return`${h} vs ${upL(e.u)}`}
+function devLabel(e){if(e.k==='ins')return'Seguro (banca com Ás)';const h=e.k==='pair'?'Par de 10':e.t;return`${h} contra ${upL(e.u)}`}
 const devRule=e=>e.k==='ins'?`Aceitar seguro com real ≥ ${sgn(e.i)}`:e.b?`${AN[e.a]} com real < ${sgn(e.i)}`:`${AN[e.a]} com real ≥ ${sgn(e.i)}`;
 
 /* decisão certa. o={dbl,spl,sur,dev} */
@@ -629,14 +638,14 @@ function deal(){
   if(R.cc==='shuffle'&&G.rounds>0){askCount('Fim do sapato',()=>{shoeInit();fb('info','Sapato novo. Contagem a zero.');rPlay()});return}
   shoeInit();
  }
- if(G.bet>G.bank){fb('bad','Não tens banca para essa aposta. Repõe a banca nas definições.');rPlay();return}
+ if(G.bet>G.bank){fb('bad','Não tens saldo para essa aposta. Repõe o saldo nas definições.');rPlay();return}
  const tc=curTC(),rec=recUnits(tc)*R.unit;
  const betNote=R.fb&&G.bet!==rec?`Aposta sugerida com real ${sgn(tc)}: ${rec} (${recUnits(tc)} unid.). `:'';
  G.bank-=G.bet;G.ins=0;
  G.hands=[{cards:[],bet:G.bet}];G.dealer=[];G.hole=true;G.act=0;G.rounds++;
  G.hands[0].cards.push(draw());G.dealer.push(draw());G.hands[0].cards.push(draw());G.dealer.push(draw(false));
  fb('info',betNote||'Boa sorte.');
- if(upV()===11){G.phase='ins';fb('info',betNote+'O dealer mostra Ás. Seguro?');rPlay();return}
+ if(upV()===11){G.phase='ins';fb('info',betNote+'A banca mostra Ás. Seguro?');rPlay();return}
  afterIns();}
 function takeIns(yes){
  const tc=curTC(),ok=yes===(R.dev&&tc>=3);
@@ -655,7 +664,7 @@ function act(a){
  if((a==='D'&&!o.dbl)||(a==='P'&&!o.spl)||(a==='R'&&!o.sur))return;
  const tc=curTC(),res=decide(h.cards,upV(),tc,Object.assign({dev:R.dev},o)),ok=a===res.a;
  S.play.n++;if(ok)S.play.ok++;
- if(R.fb){const lab=handLabel(h.cards)+' vs '+upL(upV());
+ if(R.fb){const lab=handLabel(h.cards)+' contra '+upL(upV());
   fb(ok?'ok':'bad',ok?`Certo: ${AN[a]} — ${lab}${res.d&&res.ap?' (desvio '+devRule(res.d)+')':''}`:`Melhor jogada: ${AN[res.a]} — ${lab} · ${why(res,tc)}`)}
  if(a==='H'){h.cards.push(draw());if(tot(h.cards).t>=21)return next()}
  else if(a==='S')return next();
@@ -703,11 +712,11 @@ function rPlay(){
  $('#hRC').textContent=show?sgn(G.rc):'•';$('#hTC').textContent=show?sgn(curTC()):'•';$('#hDK').textContent=String(dk).replace('.',',');
  $('#hShoe').style.width=(G.pos/G.shoe.length*100)+'%';$('#hCut').style.left=(G.cut/G.shoe.length*100)+'%';
  $('#hEye').hidden=R.hud;$('#hEye').innerHTML=G.peek?'<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><path d="M4 4l16 16"/></svg>':'<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';$('#hEye').setAttribute('aria-label',G.peek?'Esconder contagem':'Mostrar contagem');$('#hBank').textContent=G.bank;
- $('#arcRule').textContent=R.h17?'O DEALER PEDE NO 17 SOFT':'O DEALER FICA EM TODOS OS 17';
+ $('#arcRule').textContent=R.h17?'A BANCA PEDE NO 17 SUAVE':'A BANCA FICA EM TODOS OS 17';
  $('#dCards').innerHTML=G.dealer.map((c,i)=>cardHTML(c,i===1&&G.hole)).join('');
  $('#dTot').textContent=!G.dealer.length?'–':G.hole?upL(upV()):tot(G.dealer).t;
  const ph=$('#pHands');ph.classList.toggle('many',G.hands.length>2);
- ph.innerHTML=G.hands.map((h,i)=>{const t=tot(h.cards);return`<div class="hand${G.phase==='play'&&i===G.act&&G.hands.length>1?' act':''}"><div class="cards">${h.cards.map(c=>cardHTML(c)).join('')}</div><div class="hinfo"><span class="tot">${t.soft&&t.t<21?'S':''}${t.t}</span><span class="bet">${h.bet}</span>${h.res?`<span class="res ${h.res[1]}">${h.res[0]}</span>`:''}</div></div>`}).join('');
+ ph.innerHTML=G.hands.map((h,i)=>{const t=tot(h.cards);return`<div class="hand${G.phase==='play'&&i===G.act&&G.hands.length>1?' act':''}"><div class="cards">${h.cards.map(c=>cardHTML(c)).join('')}</div><div class="hinfo"><span class="tot">${t.t}${t.soft&&t.t<21?' suave':''}</span><span class="bet">${h.bet}</span>${h.res?`<span class="res ${h.res[1]}">${h.res[0]}</span>`:''}</div></div>`}).join('');
  const f=G.fbk;if(f){$('#fb').className='fb '+f.cls;$('#fb').textContent=f.text}
  const c=$('#ctrl');
  if(G.phase==='play'||G.phase==='dealer'){const h=G.hands[G.act]||G.hands[0],o=G.phase==='play'?opts(h):{},dis=G.phase!=='play';
@@ -745,12 +754,12 @@ function sAnswer(a){if(SD.done){sNext();return}
  const ok=a===SD.res.a,k=ckey(SD.cell),s=S.strat[k]||(S.strat[k]={n:0,m:0});s.n++;if(!ok)s.m++;
  SD.n++;if(ok){SD.ok++;SD.streak++;S.bestStreak=Math.max(S.bestStreak,SD.streak)}else SD.streak=0;
  SD.done=true;save();
- const lab=handLabel(SD.cs)+' vs '+upL(SD.cell.u);
+ const lab=handLabel(SD.cs)+' contra '+upL(SD.cell.u);
  $('#sFb').className='fb '+(ok?'ok':'bad');$('#sFb').textContent=ok?`Certo: ${AN[a]} — ${lab}`:`Errado. ${lab}: ${AN[SD.res.a]}`;
  rStrat();if(ok)setTimeout(()=>{if(SD.done&&$('#v-strat').hidden===false)sNext()},650)}
 function rStrat(){
  $('#sUp').innerHTML=SD.up?cardHTML(SD.up):'';$('#sHand').innerHTML=SD.cs.map(c=>cardHTML(c)).join('');
- const t=tot(SD.cs);$('#sTot').textContent=SD.cs.length?(t.soft?'Soft ':'')+t.t:'';
+ const t=tot(SD.cs);$('#sTot').textContent=SD.cs.length?t.t+(t.soft?' suave':''):'';
  $('#sAcc').textContent=SD.n?Math.round(SD.ok/SD.n*100)+'%':'–';$('#sStreak').textContent=SD.streak;$('#sBest').textContent=S.bestStreak;
  $('#sRules').textContent=rulesTxt();
  const b=(a,k,en)=>`<button class="btn b-${a}" data-a="${a}" ${en?'':'disabled'}>${AN[a]}<small>${k}</small></button>`;
@@ -770,7 +779,7 @@ function xNext(){
  else XD.cs=twoHard(e.t);
  XD.up=cardV(e.u);[...XD.cs,XD.up].forEach(c=>c.fresh=true);
  XD.res=e.k==='ins'?{a:XD.tc>=e.i?'Y':'N'}:decide(XD.cs,e.u,XD.tc,{dbl:XD.cs.length===2,spl:true,sur:R.ls&&XD.cs.length===2,dev:true});
- XD.done=false;$('#xFb').className='fb info';$('#xFb').textContent=e.k==='ins'?'O dealer mostra Ás. Aceitas o seguro?':'Joga a mão de acordo com a contagem.';rDev()}
+ XD.done=false;$('#xFb').className='fb info';$('#xFb').textContent=e.k==='ins'?'A banca mostra Ás. Aceitas o seguro?':'Joga a mão de acordo com a contagem.';rDev()}
 function xAnswer(a){if(XD.done){xNext();return}
  if(a==='P'&&!isPair(XD.cs))return;
  const ok=a===XD.res.a,k=devKey(XD.e),s=S.dev[k]||(S.dev[k]={n:0,m:0});s.n++;if(!ok)s.m++;
@@ -780,7 +789,7 @@ function xAnswer(a){if(XD.done){xNext();return}
  rDev()}
 function rDev(){
  $('#xUp').innerHTML=XD.up?cardHTML(XD.up):'';$('#xHand').innerHTML=XD.cs.map(c=>cardHTML(c)).join('');
- const t=tot(XD.cs);$('#xTot').textContent=XD.cs.length?(t.soft?'Soft ':'')+t.t:'';
+ const t=tot(XD.cs);$('#xTot').textContent=XD.cs.length?t.t+(t.soft?' suave':''):'';
  if(XD.rcMode&&!XD.done){$('#xTC').textContent='Corrente '+sgn(XD.rc);$('#xTCl').textContent=`${String(XD.dk).replace('.',',')} baralhos por jogar`}
  else{$('#xTC').textContent=sgn(XD.tc);$('#xTCl').textContent='Contagem real'}
  $('#xAcc').textContent=XD.n?Math.round(XD.ok/XD.n*100)+'%':'–';$('#xStreak').textContent=XD.streak;
@@ -826,9 +835,9 @@ async function cStart(){const run=++CD.run,st=$('#cStage'),c=$('#cCtrl');st.oncl
    st.innerHTML=`<div class="big">${t.toFixed(1)} s</div><p>${CD.err?CD.err+' erro'+(CD.err>1?'s':''):'Sem erros!'}</p>`;c.innerHTML=`<button class="btn b-go" id="cGo">Outra vez</button>`;$('#cGo').onclick=cStart;cOpts()};
   c.querySelector('.acts').onclick=e=>{const b=e.target.closest('button');if(b&&CD.vals)CD.vals(+b.dataset.v)}}
  else{const nd=R.decks,dk=Math.max(.5,(1+rnd(nd*2-1))/2),rc=rnd(31)-12,ans=tcOf(rc,dk),played=nd-dk;
-  st.innerHTML=`<div class="big">RC ${sgn(rc)}</div><div class="tray"><div><i style="height:${Math.max(4,played*16)}px"></i>Descarte</div><div><i style="height:${Math.max(4,dk*16)}px;opacity:.75"></i>Por jogar</div></div><p class="sub">${String(dk).replace('.',',')} baralhos por jogar</p>`;
+  st.innerHTML=`<div class="big">Corrente ${sgn(rc)}</div><div class="tray"><div><i style="height:${Math.max(4,played*16)}px"></i>Descarte</div><div><i style="height:${Math.max(4,dk*16)}px;opacity:.75"></i>Por jogar</div></div><p class="sub">${String(dk).replace('.',',')} baralhos por jogar</p>`;
   c.innerHTML=`<button class="btn b-go" id="cAns">Responder</button>`;
-  const go=()=>askNum('Contagem real',`RC ${sgn(rc)} com ${String(dk).replace('.',',')} baralhos por jogar`,v=>{const ok=v===ans;S.tc.n++;if(ok)S.tc.ok++;save();
+  const go=()=>askNum('Contagem real',`Corrente ${sgn(rc)} com ${String(dk).replace('.',',')} baralhos por jogar`,v=>{const ok=v===ans;S.tc.n++;if(ok)S.tc.ok++;save();
    st.innerHTML=`<div class="big" style="color:${ok?'var(--mint)':'#ff8a80'}">${sgn(ans)}</div><p>${ok?'Certo!':'Disseste '+sgn(v)+'.'} ${sgn(rc)} ÷ ${String(dk).replace('.',',')} = ${(rc/dk).toFixed(2).replace('.',',')} → ${sgn(ans)}</p>`;
    c.innerHTML=`<button class="btn b-go" id="cGo">Seguinte</button>`;$('#cGo').onclick=cStart;cOpts()});
   $('#cAns').onclick=go;go()}}
@@ -841,7 +850,7 @@ $('#cMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;CD.m=b.d
 
 /* ---------- TABELA ---------- */
 let tDev=true,tHeat=false;
-function rulesTxt(){return`${R.decks} baralhos · ${R.h17?'H17':'S17'} · ${R.das?'DAS':'sem DAS'} · ${R.ls?'surrender':'sem surrender'}`}
+function rulesTxt(){return`${R.decks} baralhos · ${R.h17?'banca pede no 17 suave':'banca fica no 17'} · ${R.das?'dobrar após separar':'sem dobrar após separar'} · ${R.ls?'com desistência':'sem desistência'}`}
 function rChart(){
  $('#tRules').textContent=rulesTxt();
  $('#tLeg').innerHTML=tHeat?`<span><i class="c-g"></i>≥ 90% certas</span><span><i class="c-m"></i>70–89%</span><span><i class="c-b"></i>&lt; 70%</span><span><i class="c-n"></i>ainda sem dados</span>`:
@@ -855,7 +864,7 @@ function rChart(){
  const soft=[13,14,15,16,17,18,19,20].map(t=>`<tr><th>A,${t-11}</th>${UPS.map(u=>cell(softCode(t,u),['s'+t+'-'+u])).join('')}</tr>`).join('');
  const pairs=[2,3,4,5,6,7,8,9,10,11].map(p=>`<tr><th>${p===11?'A,A':p===10?'10,10':p+','+p}</th>${UPS.map(u=>cell(pairCode(p,u),['p'+p+'-'+u],L.find(e=>e.k==='pair'&&e.p===p&&e.u===u))).join('')}</tr>`).join('');
  const tb=(h,b)=>`<div class="panel"><h3 style="font-size:18px;margin-bottom:6px">${h}</h3><div class="scroll"><table class="bs">${hd}${b}</table></div></div>`;
- $('#tTables').innerHTML=tb('Totais hard',hard)+tb('Totais soft',soft)+tb('Pares',pairs);
+ $('#tTables').innerHTML=tb('Totais duros',hard)+tb('Totais suaves',soft)+tb('Pares',pairs);
  $('#tDevList').innerHTML=`<tr><th>Mão</th><th>Regra</th><th>Índice</th></tr>`+L.map(e=>{const s=S.dev[devKey(e)];return`<tr><td>${devLabel(e)}</td><td>${devRule(e)}${s?` <span class="sub">· ${Math.round((1-s.m/s.n)*100)}% em ${s.n}</span>`:''}</td><td class="n">${e.b?'&lt; ':'≥ '}${sgn(e.i)}</td></tr>`}).join('')}
 $('#tDev').onclick=()=>{tDev=!tDev;$('#tDev').classList.toggle('on',tDev);rChart()};
 $('#tHeat').onclick=()=>{tHeat=!tHeat;$('#tHeat').classList.toggle('on',tHeat);rChart()};
@@ -867,15 +876,15 @@ function rSet(){
  const pc=(o)=>o.n?Math.round(o.ok/o.n*100)+'%':'–';
  let sn=0,sm=0;for(const k in S.strat){sn+=S.strat[k].n;sm+=S.strat[k].m}
  let dn=0,dm=0;for(const k in S.dev){dn+=S.dev[k].n;dm+=S.dev[k].m}
- $('#pK').innerHTML=[[sn?Math.round((1-sm/sn)*100)+'%':'–','Estratégia básica · '+sn+' mãos'],[dn?Math.round((1-dm/dn)*100)+'%':'–','Desvios · '+dn],[pc(S.play),'Decisões no jogo · '+S.play.n],[pc(S.cc),'Contagem no jogo · '+S.cc.n],[pc(S.seq),'Sequências · '+S.seq.n],[pc(S.tc),'Contagem real · '+S.tc.n],[S.deck?S.deck.toFixed(1)+' s':'–','Melhor baralho'],[G.bank,'Banca atual']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
- const lbl=k=>{const m=k.match(/^([hsp])(\d+)-(\d+)$/),v=+m[2],u=+m[3];return(m[1]==='h'?'Hard '+v:m[1]==='s'?'A,'+(v-11):'Par de '+(v===11?'ases':v))+' vs '+upL(u)};
+ $('#pK').innerHTML=[[sn?Math.round((1-sm/sn)*100)+'%':'–','Estratégia básica · '+sn+' mãos'],[dn?Math.round((1-dm/dn)*100)+'%':'–','Desvios · '+dn],[pc(S.play),'Decisões no jogo · '+S.play.n],[pc(S.cc),'Contagem no jogo · '+S.cc.n],[pc(S.seq),'Sequências · '+S.seq.n],[pc(S.tc),'Contagem real · '+S.tc.n],[S.deck?S.deck.toFixed(1)+' s':'–','Melhor baralho'],[G.bank,'Saldo atual']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ const lbl=k=>{const m=k.match(/^([hsp])(\d+)-(\d+)$/),v=+m[2],u=+m[3];return(m[1]==='h'?v+' duro':m[1]==='s'?'A,'+(v-11):'Par de '+(v===11?'ases':v))+' contra '+upL(u)};
  const w=Object.entries(S.strat).filter(([,s])=>s.m).sort((a,b)=>b[1].m/b[1].n-a[1].m/a[1].n||b[1].m-a[1].m).slice(0,8);
  $('#pWorst').innerHTML=w.length?`<tr><th>Mão</th><th>Certas</th><th>Jogada certa</th></tr>`+w.map(([k,s])=>{const m=k.match(/^([hsp])(\d+)-(\d+)$/),v=+m[2],u=+m[3],c=m[1]==='h'?hardCode(v,u):m[1]==='s'?softCode(v,u):pairCode(v,u);return`<tr><td>${lbl(k)}</td><td class="n">${Math.round((1-s.m/s.n)*100)}% <span class="sub">de ${s.n}</span></td><td>${CODE[c]}</td></tr>`}).join(''):`<tr><td class="sub">Ainda sem erros registados. Treina na aba Estratégia.</td></tr>`}
 const bindS=(id,k,f)=>{$(id).onchange=e=>{const el=e.target;R[k]=f(el);save();if(['decks','pen'].includes(k)){shoeInit();fb('info','Regras alteradas: sapato novo.')}if(k==='unit')G.bet=Math.max(R.unit,Math.round(G.bet/R.unit)*R.unit);if(['decks','h17','das','ls'].includes(k)){if(SD.cell)sNext();if(XD.e)xNext()}rAll()}};
 bindS('#oDecks','decks',e=>+e.value);bindS('#oPen','pen',e=>+e.value);bindS('#oH17','h17',e=>e.checked);bindS('#oDas','das',e=>e.checked);bindS('#oLs','ls',e=>e.checked);
 bindS('#oFb','fb',e=>e.checked);bindS('#oDev','dev',e=>e.checked);bindS('#oHud','hud',e=>e.checked);bindS('#oCC','cc',e=>e.value);
 bindS('#oUnit','unit',e=>Math.max(1,Math.round(+e.value||10)));bindS('#oSpread','spread',e=>Math.min(50,Math.max(1,Math.round(+e.value||12))));
-$('#rBank').onclick=()=>{if(G.phase==='play'||G.busy)return;G.bank=1000;store.set('bank',1000);fb('info','Banca reposta: 1000.');rAll()};
+$('#rBank').onclick=()=>{if(G.phase==='play'||G.busy)return;G.bank=1000;store.set('bank',1000);fb('info','Saldo reposto: 1000.');rAll()};
 $('#rShoe').onclick=()=>{if(G.phase==='play'||G.busy)return;shoeInit();G.hands=[];G.dealer=[];G.phase='bet';fb('info','Sapato baralhado. Contagem a zero.');rAll()};
 let rsArm=0;$('#rStats').onclick=()=>{if(!rsArm){rsArm=1;$('#rStats').textContent='Toca outra vez para apagar';setTimeout(()=>{rsArm=0;$('#rStats').textContent='Apagar estatísticas'},3000);return}
  rsArm=0;S=S0();save();$('#rStats').textContent='Apagar estatísticas';rAll()};
