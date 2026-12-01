@@ -20,7 +20,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(130% 90% at 50% 10%,var(--felt2),var(--felt) 55%,var(--rail));color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.table,.stage,.card,.btn,.chip,.tabs{-webkit-user-select:none;user-select:none}
+.stage{touch-action:manipulation}
 h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
 .top{display:flex;align-items:center;gap:12px;padding:6px max(4vw,16px,env(safe-area-inset-right,0px)) 6px max(4vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:rgba(4,20,14,.35)}
 .brand{font:800 17px Archivo,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -261,7 +263,7 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     <h2>Desvios por contagem</h2>
     <div class="chips"><button class="chip" id="xRC">Dar-me corrente + baralhos</button></div>
   </div>
-  <div class="hud"><div class="stat"><span>Sessão</span><b id="xAcc">–</b></div><div class="stat"><span>Seguidas</span><b id="xStreak">0</b></div><p class="sub" style="margin-left:auto">Illustrious 18 + Fab 4 · Hi-Lo</p></div>
+  <div class="hud"><div class="stat"><span>Sessão</span><b id="xAcc">–</b></div><div class="stat"><span>Seguidas</span><b id="xStreak">0</b></div><p class="sub" style="margin-left:auto" id="xSub">Illustrious 18 + Fab 4 · Hi-Lo</p></div>
   <div class="table">
     <div class="seat"><div class="cards" id="xUp"></div><div class="who">Banca</div></div>
     <div class="seat"><div class="big" id="xTC">+2</div><div class="who" id="xTCl">Contagem real</div></div>
@@ -620,7 +622,7 @@ $('#mOk').onclick=mDone;
 /* ---------- JOGO ---------- */
 const G={shoe:[],pos:0,cut:0,rc:0,bank:store.get('bank',1000),bet:R.unit*1,hands:[],act:0,dealer:[],hole:true,phase:'bet',rounds:0,peek:false,ins:0,fbk:null,busy:false};
 function shoeInit(){G.shoe=newShoe(R.decks);G.pos=0;G.cut=Math.floor(G.shoe.length*R.pen/100);G.rc=0;G.rounds=0}
-function draw(up=true){if(G.pos>=G.shoe.length)shoeInit();const c=G.shoe[G.pos++];c.fresh=true;if(up)G.rc+=hilo(c.r);return c}
+function draw(up=true){if(G.pos>=G.shoe.length){shoeInit();fb('info','O sapato acabou a meio da mão: foi baralhado e a contagem recomeçou.')}const c=G.shoe[G.pos++];c.fresh=true;if(up)G.rc+=hilo(c.r);return c}
 const decksLeft=()=>Math.max(.5,Math.round((G.shoe.length-G.pos)/52*2)/2);
 const curTC=()=>tcOf(G.rc,decksLeft());
 const recUnits=tc=>tc<2?1:Math.min(R.spread,(tc-1)*2);
@@ -632,11 +634,14 @@ function opts(h){const two=h.cards.length===2;return{
  spl:two&&isPair(h.cards)&&!h.aces&&G.hands.length<4&&G.bank>=h.bet,
  sur:two&&R.ls&&G.hands.length===1&&!h.split}}
 function fb(cls,text){G.fbk={cls,text}}
+const inRound=()=>G.busy||G.phase==='play'||G.phase==='ins'||G.phase==='dealer';
 function deal(){
- if(G.busy||G.phase==='play'||G.phase==='ins'||G.phase==='dealer')return;
- if(G.pos>=G.cut){
-  if(R.cc==='shuffle'&&G.rounds>0){askCount('Fim do sapato',()=>{shoeInit();fb('info','Sapato novo. Contagem a zero.');rPlay()});return}
-  shoeInit();
+ if(inRound())return;
+ let pre='';
+ if(G.reshuffle){G.reshuffle=false;shoeInit();pre='Sapato novo com as regras alteradas. '}
+ else if(G.pos>=G.cut){
+  if(R.cc==='shuffle'&&G.rounds>0){askCount('Fim do sapato',()=>{shoeInit();G.fbk.text+=' Sapato novo: contagem a zero.';rPlay()});return}
+  shoeInit();pre='Sapato novo: contagem a zero. ';
  }
  if(G.bet>G.bank){fb('bad','Não tens saldo para essa aposta. Repõe o saldo nas definições.');rPlay();return}
  const tc=curTC(),rec=recUnits(tc)*R.unit;
@@ -644,10 +649,11 @@ function deal(){
  G.bank-=G.bet;G.ins=0;
  G.hands=[{cards:[],bet:G.bet}];G.dealer=[];G.hole=true;G.act=0;G.rounds++;
  G.hands[0].cards.push(draw());G.dealer.push(draw());G.hands[0].cards.push(draw());G.dealer.push(draw(false));
- fb('info',betNote||'Boa sorte.');
- if(upV()===11){G.phase='ins';fb('info',betNote+'A banca mostra Ás. Seguro?');rPlay();return}
+ fb('info',pre+(betNote||'Boa sorte.'));
+ if(upV()===11){G.phase='ins';fb('info',pre+betNote+'A banca mostra Ás. Seguro?');rPlay();return}
  afterIns();}
 function takeIns(yes){
+ if(G.phase!=='ins'||(yes&&G.bank<G.hands[0].bet/2))return;
  const tc=curTC(),ok=yes===(R.dev&&tc>=3);
  S.play.n++;if(ok)S.play.ok++;
  if(yes){G.ins=G.hands[0].bet/2;G.bank-=G.ins}
@@ -681,7 +687,7 @@ function next(){
   if(h.aces||tot(h.cards).t>=21){G.act++;continue}
   save();rPlay();return}
  dealerPlay()}
-function revealHole(){if(G.hole){G.hole=false;G.rc+=hilo(G.dealer[1].r);G.dealer[1].fresh=true}}
+function revealHole(){if(G.hole){G.hole=false;if(G.shoe.includes(G.dealer[1]))G.rc+=hilo(G.dealer[1].r);G.dealer[1].fresh=true}}
 async function dealerPlay(){
  G.phase='dealer';G.busy=true;rPlay();await wait(380);revealHole();rPlay();
  const live=G.hands.some(h=>!h.sur&&tot(h.cards).t<=21);
@@ -703,11 +709,13 @@ function settle(){
  if(!R.fb||G.fbk?.cls==='info')fb('info',`Resultado da mão: ${net>=0?'+':''}${net}`);
  else G.fbk.text+=` · mão ${net>=0?'+':''}${net}`;
  store.set('bank',G.bank);save();rPlay();
- if(R.cc==='rounds'&&G.rounds%5===0)setTimeout(()=>askCount('Ponto de controlo',()=>rPlay()),500)}
-function askCount(title,cb){
+ if(R.cc==='rounds'&&G.rounds%5===0)askCount('Ponto de controlo',()=>rPlay(),true)}
+function askCount(title,cb,append){
  askNum(title,'Qual é a contagem corrente (Hi-Lo)?',v=>{const ok=v===G.rc;S.cc.n++;if(ok)S.cc.ok++;save();
-  fb(ok?'ok':'bad',ok?`Contagem certa: ${sgn(G.rc)}.`:`A contagem era ${sgn(G.rc)} (disseste ${sgn(v)}).`);cb()})}
+  const t=ok?`Contagem certa: ${sgn(G.rc)}.`:`A contagem era ${sgn(G.rc)} (disseste ${sgn(v)}).`;
+  if(append&&G.fbk)G.fbk={cls:ok?G.fbk.cls:'bad',text:G.fbk.text+' · '+t};else fb(ok?'ok':'bad',t);cb()})}
 function rPlay(){
+ if(G.phase!==G.lastPhase){G.lastPhase=G.phase;G.tPhase=performance.now()}
  const show=R.hud||G.peek,dk=decksLeft();
  $('#hRC').textContent=show?sgn(G.rc):'•';$('#hTC').textContent=show?sgn(curTC()):'•';$('#hDK').textContent=String(dk).replace('.',',');
  $('#hShoe').style.width=(G.pos/G.shoe.length*100)+'%';$('#hCut').style.left=(G.cut/G.shoe.length*100)+'%';
@@ -722,10 +730,10 @@ function rPlay(){
  if(G.phase==='play'||G.phase==='dealer'){const h=G.hands[G.act]||G.hands[0],o=G.phase==='play'?opts(h):{},dis=G.phase!=='play';
   const b=(a,k,en)=>`<button class="btn b-${a}" data-a="${a}" ${dis||!en?'disabled':''}>${AN[a]}<small>${k}</small></button>`;
   c.innerHTML=`<div class="acts" style="--n:${R.ls?5:4}">${b('H','P',1)}${b('S','F',1)}${b('D','D',o.dbl)}${b('P','S',o.spl)}${R.ls?b('R','R',o.sur):''}</div>`}
- else if(G.phase==='ins')c.innerHTML=`<div class="acts" style="--n:2"><button class="btn b-D" data-i="1">Aceitar seguro<small>${G.hands[0].bet/2}</small></button><button class="btn b-q" data-i="0">Recusar</button></div>`;
+ else if(G.phase==='ins')c.innerHTML=`<div class="acts" style="--n:2"><button class="btn b-D" data-i="1" ${G.bank<G.hands[0].bet/2?'disabled':''}>Aceitar seguro<small>${G.hands[0].bet/2}</small></button><button class="btn b-q" data-i="0">Recusar</button></div>`;
  else{const tc=curTC(),rec=recUnits(tc)*R.unit;
   c.innerHTML=`<div class="betrow"><button class="btn b-q" data-b="-">−<small>${R.unit}</small></button><div class="betbox"><span>Aposta</span><b>${G.bet}</b></div><button class="btn b-q" data-b="+">+<small>${R.unit}</small></button><button class="btn b-q" data-b="r">Sugerida<small>${show?rec:'?'}</small></button></div><button class="btn b-go" data-deal="1">${G.pos>=G.cut&&G.rounds?'Baralhar e distribuir':'Distribuir'}</button>`}}
-$('#ctrl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+$('#ctrl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||performance.now()-(G.tPhase||0)<300)return;
  if(b.dataset.a)act(b.dataset.a);
  else if(b.dataset.i)takeIns(b.dataset.i==='1');
  else if(b.dataset.b){const k=b.dataset.b;if(k==='+')G.bet+=R.unit;else if(k==='-')G.bet=Math.max(R.unit,G.bet-R.unit);else G.bet=recUnits(curTC())*R.unit;rPlay()}
@@ -742,7 +750,7 @@ function wpick(a,wf){let s=0;for(const x of a)s+=wf(x);let r=Math.random()*s;for
 function twoHard(t){const o=[];for(let a=2;a<=10;a++){const b=t-a;if(b>a&&b<=10)o.push([a,b])}const [a,b]=pick(o);return shuffle([cardV(a),cardV(b)])}
 function threeHard(t){for(;;){const a=2+rnd(9),b=2+rnd(9),c=t-a-b;if(c>=2&&c<=10&&a!==b)return[cardV(a),cardV(b),cardV(c)]}}
 function cellCards(c){return c.k==='h'?twoHard(c.v):c.k==='s'?shuffle([card('A'),cardV(c.v-11)]):[cardV(c.v),cardV(c.v)]}
-const SD={f:'all',cell:null,cs:[],up:null,res:null,done:false,n:0,ok:0,streak:0};
+const SD={f:'all',cell:null,cs:[],up:null,res:null,done:false,n:0,ok:0,streak:0,tok:0,tShow:0};
 function sNext(){
  let pool=SD.f==='all'||SD.f==='err'?CELLS:CELLS.filter(c=>c.k===SD.f),wf=c=>c.w;
  if(SD.f==='err'){const bad=CELLS.filter(c=>(S.strat[ckey(c)]||{}).m);if(bad.length){pool=bad;wf=c=>{const s=S.strat[ckey(c)];return 1+6*s.m/s.n}}}
@@ -750,25 +758,26 @@ function sNext(){
  SD.res=decide(SD.cs,c.u,0,{dbl:true,spl:true,sur:R.ls,dev:false});SD.done=false;
  $('#sFb').className='fb info';$('#sFb').textContent='Qual é a jogada certa?';rStrat()}
 function sAnswer(a){if(SD.done){sNext();return}
- if(a==='P'&&!isPair(SD.cs))return;
+ if((a==='P'&&!isPair(SD.cs))||(a==='R'&&!R.ls))return;
  const ok=a===SD.res.a,k=ckey(SD.cell),s=S.strat[k]||(S.strat[k]={n:0,m:0});s.n++;if(!ok)s.m++;
  SD.n++;if(ok){SD.ok++;SD.streak++;S.bestStreak=Math.max(S.bestStreak,SD.streak)}else SD.streak=0;
  SD.done=true;save();
  const lab=handLabel(SD.cs)+' contra '+upL(SD.cell.u);
  $('#sFb').className='fb '+(ok?'ok':'bad');$('#sFb').textContent=ok?`Certo: ${AN[a]} — ${lab}`:`Errado. ${lab}: ${AN[SD.res.a]}`;
- rStrat();if(ok)setTimeout(()=>{if(SD.done&&$('#v-strat').hidden===false)sNext()},650)}
+ rStrat();const tk=++SD.tok;if(ok)setTimeout(()=>{if(SD.tok===tk&&SD.done&&view==='strat')sNext()},650)}
 function rStrat(){
  $('#sUp').innerHTML=SD.up?cardHTML(SD.up):'';$('#sHand').innerHTML=SD.cs.map(c=>cardHTML(c)).join('');
  const t=tot(SD.cs);$('#sTot').textContent=SD.cs.length?t.t+(t.soft?' suave':''):'';
  $('#sAcc').textContent=SD.n?Math.round(SD.ok/SD.n*100)+'%':'–';$('#sStreak').textContent=SD.streak;$('#sBest').textContent=S.bestStreak;
  $('#sRules').textContent=rulesTxt();
  const b=(a,k,en)=>`<button class="btn b-${a}" data-a="${a}" ${en?'':'disabled'}>${AN[a]}<small>${k}</small></button>`;
+ if(SD.done)SD.tShow=performance.now();
  $('#sCtrl').innerHTML=SD.done&&$('#sFb').classList.contains('bad')?`<button class="btn b-go" data-a="N">Seguinte</button>`:`<div class="acts" style="--n:${R.ls?5:4}">${b('H','P',1)}${b('S','F',1)}${b('D','D',1)}${b('P','S',isPair(SD.cs))}${R.ls?b('R','R',1):''}</div>`}
-$('#sCtrl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.dataset.a==='N'?sNext():sAnswer(b.dataset.a)};
+$('#sCtrl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='N'){if(performance.now()-SD.tShow>=300)sNext()}else sAnswer(b.dataset.a)};
 $('#sFilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;SD.f=b.dataset.f;$$('#sFilter .chip').forEach(x=>x.classList.toggle('on',x===b));sNext()};
 
 /* ---------- DRILL: desvios ---------- */
-const XD={e:null,cs:[],up:null,tc:0,rc:0,dk:0,res:null,done:false,n:0,ok:0,streak:0,rcMode:false};
+const XD={e:null,cs:[],up:null,tc:0,rc:0,dk:0,res:null,done:false,n:0,ok:0,streak:0,rcMode:false,tShow:0};
 function xNext(){
  const L=devs(),e=wpick(L,x=>{const s=S.dev[devKey(x)];return s?1+4*s.m/s.n:1.5});XD.e=e;
  XD.tc=e.i+rnd(7)-3;
@@ -781,7 +790,8 @@ function xNext(){
  XD.res=e.k==='ins'?{a:XD.tc>=e.i?'Y':'N'}:decide(XD.cs,e.u,XD.tc,{dbl:XD.cs.length===2,spl:true,sur:R.ls&&XD.cs.length===2,dev:true});
  XD.done=false;$('#xFb').className='fb info';$('#xFb').textContent=e.k==='ins'?'A banca mostra Ás. Aceitas o seguro?':'Joga a mão de acordo com a contagem.';rDev()}
 function xAnswer(a){if(XD.done){xNext();return}
- if(a==='P'&&!isPair(XD.cs))return;
+ const two=XD.cs.length===2;
+ if(XD.e.k==='ins'?(a!=='Y'&&a!=='N'):((a==='P'&&!isPair(XD.cs))||((a==='D'||a==='R')&&!two)||(a==='R'&&!R.ls)||a==='Y'||a==='N'))return;
  const ok=a===XD.res.a,k=devKey(XD.e),s=S.dev[k]||(S.dev[k]={n:0,m:0});s.n++;if(!ok)s.m++;
  XD.n++;if(ok){XD.ok++;XD.streak++}else XD.streak=0;XD.done=true;save();
  const rule=devLabel(XD.e)+': '+devRule(XD.e),ans=XD.e.k==='ins'?(XD.res.a==='Y'?'aceitar seguro':'recusar seguro'):AN[XD.res.a];
@@ -792,10 +802,11 @@ function rDev(){
  const t=tot(XD.cs);$('#xTot').textContent=XD.cs.length?t.t+(t.soft?' suave':''):'';
  if(XD.rcMode&&!XD.done){$('#xTC').textContent='Corrente '+sgn(XD.rc);$('#xTCl').textContent=`${String(XD.dk).replace('.',',')} baralhos por jogar`}
  else{$('#xTC').textContent=sgn(XD.tc);$('#xTCl').textContent='Contagem real'}
+ $('#xSub').textContent=R.ls?'Illustrious 18 + Fab 4 · Hi-Lo':'Illustrious 18 · Hi-Lo';if(XD.done)XD.tShow=performance.now();
  $('#xAcc').textContent=XD.n?Math.round(XD.ok/XD.n*100)+'%':'–';$('#xStreak').textContent=XD.streak;
  const b=(a,k,en)=>`<button class="btn b-${a}" data-a="${a}" ${en?'':'disabled'}>${AN[a]}<small>${k}</small></button>`;
  $('#xCtrl').innerHTML=XD.done?`<button class="btn b-go" data-a="N">Seguinte</button>`:XD.e?.k==='ins'?`<div class="acts" style="--n:2"><button class="btn b-D" data-a="Y">Aceitar seguro</button><button class="btn b-q" data-a="N2">Recusar</button></div>`:`<div class="acts" style="--n:${R.ls?5:4}">${b('H','P',1)}${b('S','F',1)}${b('D','D',XD.cs.length===2)}${b('P','S',isPair(XD.cs))}${R.ls?b('R','R',XD.cs.length===2):''}</div>`}
-$('#xCtrl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;a==='N'?xNext():xAnswer(a==='N2'?'N':a)};
+$('#xCtrl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='N'){if(performance.now()-XD.tShow>=300)xNext()}else xAnswer(a==='N2'?'N':a)};
 $('#xRC').onclick=()=>{XD.rcMode=!XD.rcMode;$('#xRC').classList.toggle('on',XD.rcMode);xNext()};
 
 /* ---------- DRILL: contagem ---------- */
@@ -840,7 +851,7 @@ async function cStart(){const run=++CD.run,st=$('#cStage'),c=$('#cCtrl');st.oncl
   const go=()=>askNum('Contagem real',`Corrente ${sgn(rc)} com ${String(dk).replace('.',',')} baralhos por jogar`,v=>{const ok=v===ans;S.tc.n++;if(ok)S.tc.ok++;save();
    st.innerHTML=`<div class="big" style="color:${ok?'var(--mint)':'#ff8a80'}">${sgn(ans)}</div><p>${ok?'Certo!':'Disseste '+sgn(v)+'.'} ${sgn(rc)} ÷ ${String(dk).replace('.',',')} = ${(rc/dk).toFixed(2).replace('.',',')} → ${sgn(ans)}</p>`;
    c.innerHTML=`<button class="btn b-go" id="cGo">Seguinte</button>`;$('#cGo').onclick=cStart;cOpts()});
-  $('#cAns').onclick=go;go()}}
+  $('#cAns').onclick=go}}
 function cDeckEnd(run){CD.adv=null;$('#cStage').onclick=null;const t=(performance.now()-CD.t0)/1000,ans=CD.list.reduce((s,x)=>s+hilo(x.r),0),st=$('#cStage'),c=$('#cCtrl');
  st.innerHTML='<h3 style="font-size:24px">Contagem final?</h3>';
  askNum('Contagem final',`Tempo: ${t.toFixed(1)} s`,v=>{if(run!==CD.run)return;const ok=v===ans;if(ok&&(!S.deck||t<S.deck))S.deck=t;save();CD.missing.fresh=true;
@@ -859,7 +870,7 @@ function rChart(){
  const heat=keys=>{let n=0,m=0;for(const k of keys){const s=S.strat[k];if(s){n+=s.n;m+=s.m}}if(!n)return['c-n','·'];const a=1-m/n;return[a>=.9?'c-g':a>=.7?'c-m':'c-b',Math.round(a*100)]};
  const cell=(code,keys,dv)=>{if(tHeat){const [c,t]=heat(keys);return`<td class="${c}">${t}</td>`}
   const sup=tDev&&dv?`<sup>${dv.b?'&lt;':''}${sgn(dv.i)}</sup>`:'';return`<td class="c-${code}${sup?' dv':''}">${CODE[code]}${sup}</td>`};
- const hRows=[[8,'5–8',[5,6,7,8]],[9,'9'],[10,'10'],[11,'11'],[12,'12'],[13,'13'],[14,'14'],[15,'15'],[16,'16'],[17,'17+',[17,18,19]]];
+ const hRows=[[8,'5–8',[5,6,7,8]],[9,'9'],[10,'10'],[11,'11'],[12,'12'],[13,'13'],[14,'14'],[15,'15'],[16,'16'],[17,'17'],[18,'18+',[18,19]]];
  const hard=hRows.map(([t,l,ts])=>`<tr><th>${l}</th>${UPS.map(u=>cell(hardCode(t,u),(ts||[t]).map(x=>'h'+x+'-'+u),(L.find(e=>e.k==='sur'&&e.t===t&&e.u===u)||L.find(e=>e.k==='hard'&&e.t===t&&e.u===u)))).join('')}</tr>`).join('');
  const soft=[13,14,15,16,17,18,19,20].map(t=>`<tr><th>A,${t-11}</th>${UPS.map(u=>cell(softCode(t,u),['s'+t+'-'+u])).join('')}</tr>`).join('');
  const pairs=[2,3,4,5,6,7,8,9,10,11].map(p=>`<tr><th>${p===11?'A,A':p===10?'10,10':p+','+p}</th>${UPS.map(u=>cell(pairCode(p,u),['p'+p+'-'+u],L.find(e=>e.k==='pair'&&e.p===p&&e.u===u))).join('')}</tr>`).join('');
@@ -880,12 +891,13 @@ function rSet(){
  const lbl=k=>{const m=k.match(/^([hsp])(\d+)-(\d+)$/),v=+m[2],u=+m[3];return(m[1]==='h'?v+' duro':m[1]==='s'?'A,'+(v-11):'Par de '+(v===11?'ases':v))+' contra '+upL(u)};
  const w=Object.entries(S.strat).filter(([,s])=>s.m).sort((a,b)=>b[1].m/b[1].n-a[1].m/a[1].n||b[1].m-a[1].m).slice(0,8);
  $('#pWorst').innerHTML=w.length?`<tr><th>Mão</th><th>Certas</th><th>Jogada certa</th></tr>`+w.map(([k,s])=>{const m=k.match(/^([hsp])(\d+)-(\d+)$/),v=+m[2],u=+m[3],c=m[1]==='h'?hardCode(v,u):m[1]==='s'?softCode(v,u):pairCode(v,u);return`<tr><td>${lbl(k)}</td><td class="n">${Math.round((1-s.m/s.n)*100)}% <span class="sub">de ${s.n}</span></td><td>${CODE[c]}</td></tr>`}).join(''):`<tr><td class="sub">Ainda sem erros registados. Treina na aba Estratégia.</td></tr>`}
-const bindS=(id,k,f)=>{$(id).onchange=e=>{const el=e.target;R[k]=f(el);save();if(['decks','pen'].includes(k)){shoeInit();fb('info','Regras alteradas: sapato novo.')}if(k==='unit')G.bet=Math.max(R.unit,Math.round(G.bet/R.unit)*R.unit);if(['decks','h17','das','ls'].includes(k)){if(SD.cell)sNext();if(XD.e)xNext()}rAll()}};
+const bindS=(id,k,f)=>{$(id).onchange=e=>{const el=e.target;R[k]=f(el);save();if(k==='pen')G.cut=Math.floor(G.shoe.length*R.pen/100);if(k==='decks'){if(inRound()){G.reshuffle=true;fb('info','Regras alteradas: o sapato é baralhado no fim desta mão.')}else{shoeInit();G.reshuffle=false;fb('info','Regras alteradas: sapato novo.')}}if(k==='unit')G.bet=Math.max(R.unit,Math.round(G.bet/R.unit)*R.unit);if(['decks','h17','das','ls'].includes(k)){if(SD.cell)sNext();if(XD.e)xNext()}rAll()}};
 bindS('#oDecks','decks',e=>+e.value);bindS('#oPen','pen',e=>+e.value);bindS('#oH17','h17',e=>e.checked);bindS('#oDas','das',e=>e.checked);bindS('#oLs','ls',e=>e.checked);
 bindS('#oFb','fb',e=>e.checked);bindS('#oDev','dev',e=>e.checked);bindS('#oHud','hud',e=>e.checked);bindS('#oCC','cc',e=>e.value);
 bindS('#oUnit','unit',e=>Math.max(1,Math.round(+e.value||10)));bindS('#oSpread','spread',e=>Math.min(50,Math.max(1,Math.round(+e.value||12))));
-$('#rBank').onclick=()=>{if(G.phase==='play'||G.busy)return;G.bank=1000;store.set('bank',1000);fb('info','Saldo reposto: 1000.');rAll()};
-$('#rShoe').onclick=()=>{if(G.phase==='play'||G.busy)return;shoeInit();G.hands=[];G.dealer=[];G.phase='bet';fb('info','Sapato baralhado. Contagem a zero.');rAll()};
+const busyMsg=b=>{const t=b.textContent;b.textContent='Termina a mão primeiro';setTimeout(()=>b.textContent=t,1800)};
+$('#rBank').onclick=e=>{if(inRound())return busyMsg(e.currentTarget);G.bank=1000;store.set('bank',1000);fb('info','Saldo reposto: 1000.');rAll()};
+$('#rShoe').onclick=e=>{if(inRound())return busyMsg(e.currentTarget);shoeInit();G.reshuffle=false;G.hands=[];G.dealer=[];G.phase='bet';fb('info','Sapato baralhado. Contagem a zero.');rAll()};
 let rsArm=0;$('#rStats').onclick=()=>{if(!rsArm){rsArm=1;$('#rStats').textContent='Toca outra vez para apagar';setTimeout(()=>{rsArm=0;$('#rStats').textContent='Apagar estatísticas'},3000);return}
  rsArm=0;S=S0();save();$('#rStats').textContent='Apagar estatísticas';rAll()};
 
@@ -902,13 +914,15 @@ rGuide();
 /* ---------- navegação ---------- */
 let view='play';
 function rAll(){rPlay();rStrat();rDev();rChart();rSet();if(view==='count')cOpts()}
-function show(v){view=v;$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#gear').classList.toggle('on',v==='set');
+const VIEWS=['play','strat','count','dev','chart','guide','set'];
+function show(v){if(!VIEWS.includes(v))v='play';if(view==='count'&&v!=='count'&&CD.started)cIdle();view=v;$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#gear').classList.toggle('on',v==='set');
  store.set('view',v);$('#main').scrollTop=0;
  if(v==='strat'&&!SD.cell)sNext();if(v==='dev'&&!XD.e)xNext();if(v==='count'&&!CD.started){CD.started=1;cIdle()}if(v==='chart')rChart();if(v==='set')rSet()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
 $('#gear').onclick=()=>show(view==='set'?'play':'set');
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();
  if(!$('#modal').hidden){if(/^[0-9]$/.test(k))mKey(k);else if(k==='-')mKey('±');else if(k==='backspace')mKey('⌫');else if(k==='enter')mDone();else return;e.preventDefault();return}
+ if((k===' '||k==='enter')&&e.target.closest&&e.target.closest('button'))return;
  const m={p:'H',f:'S',d:'D',s:'P',r:'R'}[k];
  if(view==='play'){if(m){act(m);e.preventDefault()}else if(k===' '||k==='enter'){if(G.phase==='bet'||G.phase==='over')deal();e.preventDefault()}}
  else if(view==='strat'){if(m)sAnswer(m);else if((k===' '||k==='enter')&&SD.done)sNext();else return;e.preventDefault()}
